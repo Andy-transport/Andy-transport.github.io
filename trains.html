@@ -50,7 +50,7 @@ nav.site-nav a:hover,nav.site-nav a:focus-visible,nav.site-nav a[aria-current="p
 html[data-theme="light"] .theme-toggle .icon-sun{display:none}
 html[data-theme="light"] .theme-toggle .icon-moon{display:block}
 .grad{background:linear-gradient(92deg,#5ea8ff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-@media(max-width:760px){header.site{top:10px;padding:0 12px;margin-top:10px}.nav-pill{flex-wrap:wrap;border-radius:24px;padding:8px 10px 10px 14px;row-gap:4px}nav.site-nav{order:3;width:100%;margin-left:0}.nav-status{margin-left:auto}}
+@media(max-width:760px){header.site{position:static;padding:0 12px;margin-top:10px}.nav-pill{flex-wrap:wrap;border-radius:24px;padding:8px 10px 10px 14px;row-gap:4px}nav.site-nav{order:3;width:100%;margin-left:0}.nav-status{margin-left:auto}}
 @media(max-width:420px){.nav-status{display:none}.wrap{padding:0 16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -61,8 +61,8 @@ h1 .en{background:linear-gradient(92deg,#5ea8ff,var(--cyan));-webkit-background-
 .lead{color:var(--muted);max-width:44em;margin:0 0 8px;font-size:17px}
 .lead strong{color:var(--ink)}
 .note{color:var(--faint);font-size:13.5px;margin:0;max-width:52em}
-.tools{display:grid;grid-template-columns:1fr 200px;gap:10px;margin:24px 0 6px;position:sticky;top:92px;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px;border:1px solid var(--line);border-radius:20px}
-@media(max-width:760px){.tools{top:132px}}
+.tools{display:grid;grid-template-columns:1fr 200px;gap:10px;margin:24px 0 6px;position:sticky;top:92px;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px;border:1px solid var(--line);border-radius:20px}
+@media(max-width:760px){.tools{top:10px}}
 @media(max-width:560px){.tools{grid-template-columns:1fr}}
 .tools input,.tools select{width:100%;font:inherit;color:var(--ink);background:var(--input-bg);border:1px solid var(--line-strong);border-radius:14px;padding:11px 14px;min-height:50px}
 .tools input::placeholder{color:var(--faint)}
