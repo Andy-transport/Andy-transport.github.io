@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07090d" />
     <meta name="description" content="轻地铁 Subway Lite 是一款独立开发的非官方城市轨道交通查询工具，覆盖 48 座城市，提供线路图、换乘路线规划、票价估算、首末班车与车站查询、附近车站等功能，无需注册登录。" />
     <meta name="keywords" content="轻地铁,Subway Lite,地铁查询,线路图,换乘规划,票价估算,首末班车,车站查询,附近车站" />
     <meta property="og:type" content="website" />
@@ -14,49 +15,26 @@
     <link rel="icon" type="image/jpeg" href="icon.jpg" />
     <link rel="apple-touch-icon" href="icon.jpg" />
     <title>轻地铁 Subway Lite 官网 — 48 城地铁线路图、换乘规划与票价估算</title>
+    <script>document.documentElement.classList.add("js");</script>
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f4f7fa;
-        --surface: #ffffff;
-        --ink: #101820;
-        --muted: #55636f;
-        --line: #dce5ec;
-        --accent: #0b7fc4;
-        --accent-strong: #075f94;
-        --accent-soft: #e3f1fa;
-        --amber: #b25e09;
-        --amber-soft: #fdf0dd;
-        --green: #1c7c4d;
-        --green-soft: #e2f3e9;
-        --purple: #6b4fa1;
-        --red: #c0392b;
-        --radius: 16px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0c1218;
-          --surface: #141d26;
-          --ink: #eef4f9;
-          --muted: #9db0bf;
-          --line: #263543;
-          --accent: #45b3ec;
-          --accent-strong: #7ccbf5;
-          --accent-soft: #123044;
-          --amber: #f0b269;
-          --amber-soft: #33240f;
-          --green: #5fcb92;
-          --green-soft: #12301f;
-          --purple: #b49ae0;
-          --red: #f08a7d;
-        }
+        color-scheme: dark;
+        --bg: #07090d;
+        --panel: rgba(255, 255, 255, .045);
+        --panel-strong: rgba(255, 255, 255, .07);
+        --ink: #eaf2ff;
+        --muted: #9fb4cc;
+        --faint: #71869e;
+        --line: rgba(159, 180, 204, .18);
+        --line-strong: rgba(159, 180, 204, .34);
+        --blue: #2e7cf6;
+        --cyan: #37e0c8;
+        --amber: #f0b269;
+        --radius: 18px;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
-      @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        *, *::before, *::after { animation: none !important; transition: none !important; }
-      }
+      html { scroll-behavior: smooth; scroll-padding-top: 110px; }
       body {
         margin: 0;
         background: var(--bg);
@@ -66,168 +44,363 @@
         font-size: 16px;
         line-height: 1.7;
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      a { color: var(--accent-strong); }
-      .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+      /* 调度台背景：径向蓝光晕 + 细网格，缓慢漂移 */
+      body::before, body::after {
+        content: ""; position: fixed; inset: -12%; z-index: -1; pointer-events: none;
+      }
+      body::before {
+        background:
+          radial-gradient(52% 38% at 82% 4%, rgba(46, 124, 246, .34), transparent 68%),
+          radial-gradient(38% 30% at 6% 34%, rgba(55, 224, 200, .13), transparent 70%),
+          radial-gradient(46% 36% at 68% 96%, rgba(46, 124, 246, .16), transparent 70%);
+        animation: glow-drift 26s ease-in-out infinite alternate;
+      }
+      body::after {
+        background:
+          linear-gradient(rgba(159, 180, 204, .055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(159, 180, 204, .055) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(90% 70% at 50% 0%, #000 30%, transparent 100%);
+        -webkit-mask-image: radial-gradient(90% 70% at 50% 0%, #000 30%, transparent 100%);
+        animation: grid-drift 60s linear infinite;
+      }
+      @keyframes glow-drift {
+        from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+        to { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+      }
+      @keyframes grid-drift {
+        from { background-position: 0 0, 0 0; }
+        to { background-position: 0 56px, 56px 0; }
+      }
+      a { color: #7cc0ff; }
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px;
+      }
+      .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+      .mono { font-family: var(--mono); }
 
-      /* ---------- header ---------- */
+      /* ---------- 悬浮毛玻璃胶囊导航 ---------- */
       header.site {
-        position: sticky; top: 0; z-index: 10;
-        background: color-mix(in srgb, var(--bg) 88%, transparent);
-        backdrop-filter: saturate(1.4) blur(12px);
-        -webkit-backdrop-filter: saturate(1.4) blur(12px);
-        border-bottom: 1px solid var(--line);
+        position: sticky; top: 14px; z-index: 20;
+        max-width: 1160px; margin: 14px auto 0; padding: 0 22px;
       }
-      .site-inner {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; min-height: 56px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px;
+      .nav-pill {
+        display: flex; align-items: center; gap: 14px;
+        padding: 8px 10px 8px 16px;
+        background: rgba(13, 20, 32, .58);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        backdrop-filter: saturate(1.5) blur(16px);
+        -webkit-backdrop-filter: saturate(1.5) blur(16px);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, .42);
+        transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
       }
-      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: 40px; }
-      .brand-mark {
-        width: 34px; height: 34px; border-radius: 9px; flex: none;
-        background: var(--accent); color: #fff;
-        display: grid; place-items: center;
-        font-weight: 700; font-size: 19px; line-height: 1;
+      header.site.scrolled .nav-pill {
+        background: rgba(8, 13, 22, .88);
+        border-color: var(--line-strong);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, .58);
       }
-      .brand-name { font-weight: 700; font-size: 17px; letter-spacing: .01em; }
-      .brand-name small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }
-      nav.site-nav { display: flex; gap: 2px; flex-wrap: wrap; }
+      .brand {
+        display: flex; align-items: center; gap: 10px; flex: none;
+        text-decoration: none; color: var(--ink); min-height: 44px;
+      }
+      .brand-icon { width: 34px; height: 34px; border-radius: 9px; display: block; }
+      .brand-name { font-weight: 750; font-size: 16.5px; letter-spacing: .01em; line-height: 1.15; }
+      .brand-name small {
+        display: block; font-family: var(--mono); font-weight: 500;
+        font-size: 10px; color: var(--muted); letter-spacing: .22em; text-transform: uppercase;
+      }
+      nav.site-nav {
+        display: flex; gap: 2px; margin-left: auto;
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      nav.site-nav::-webkit-scrollbar { display: none; }
       nav.site-nav a {
-        color: var(--muted); text-decoration: none; font-size: 14.5px;
-        padding: 8px 10px; border-radius: 8px; min-height: 38px;
+        color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap;
+        padding: 0 12px; border-radius: 999px; min-height: 40px;
         display: inline-flex; align-items: center;
+        transition: color .2s ease, background .2s ease;
       }
-      nav.site-nav a:hover, nav.site-nav a:focus-visible { color: var(--ink); background: var(--accent-soft); }
+      nav.site-nav a:hover, nav.site-nav a:focus-visible { color: var(--ink); background: rgba(255, 255, 255, .08); }
+      .nav-status {
+        flex: none; display: inline-flex; align-items: center; gap: 7px;
+        font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em;
+        color: #fff; text-decoration: none;
+        background: linear-gradient(90deg, var(--blue), #1d9db4);
+        padding: 0 14px; min-height: 40px; border-radius: 999px;
+        box-shadow: 0 6px 20px rgba(46, 124, 246, .45);
+      }
+      .nav-status .dot {
+        width: 7px; height: 7px; border-radius: 50%; background: #b8ffe9; flex: none;
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      @media (max-width: 760px) {
+        header.site { top: 10px; padding: 0 12px; margin-top: 10px; }
+        .nav-pill { flex-wrap: wrap; border-radius: 24px; padding: 8px 10px 10px 14px; row-gap: 4px; }
+        nav.site-nav { order: 3; width: 100%; margin-left: 0; }
+        .nav-status { margin-left: auto; }
+      }
 
-      /* ---------- hero ---------- */
-      .hero { padding: 44px 0 8px; }
-      .status-pill {
-        display: inline-flex; align-items: center; gap: 8px;
-        background: var(--amber-soft); color: var(--amber);
-        font-size: 13.5px; font-weight: 600;
-        padding: 5px 13px; border-radius: 999px; margin: 0 0 18px;
+      /* ---------- Hero ---------- */
+      .hero {
+        display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: center;
+        padding: 72px 0 30px;
       }
-      .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
-      h1 { font-size: clamp(34px, 8vw, 54px); line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
-      h1 .en { color: var(--accent); }
-      .hero-sub { font-size: clamp(17px, 4.4vw, 21px); color: var(--muted); margin: 10px 0 0; max-width: 38em; }
+      @media (max-width: 920px) { .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 48px; } }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
+        color: var(--cyan); text-transform: uppercase; margin: 0 0 20px;
+      }
+      .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--cyan); }
+      .status-line {
+        display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+        font-size: 13.5px; color: var(--amber); font-weight: 600; margin: 0 0 16px;
+      }
+      .status-line .dot {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none;
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+      h1 { margin: 0; }
+      .h1-name {
+        display: flex; align-items: center; gap: 14px;
+        font-size: clamp(19px, 3vw, 23px); font-weight: 750; letter-spacing: .02em;
+        margin-bottom: 14px;
+      }
+      .h1-name img { width: 46px; height: 46px; border-radius: 12px; box-shadow: 0 10px 30px rgba(46, 124, 246, .5); }
+      .h1-name .en { font-family: var(--mono); font-weight: 500; font-size: .72em; letter-spacing: .26em; color: var(--muted); text-transform: uppercase; }
+      .h1-slogan {
+        display: block; font-size: clamp(44px, 7.4vw, 76px); line-height: 1.12;
+        font-weight: 850; letter-spacing: -.015em;
+      }
+      .grad {
+        background: linear-gradient(92deg, #5ea8ff, var(--cyan), #5ea8ff);
+        background-size: 200% 100%;
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        animation: grad-flow 7s ease-in-out infinite;
+      }
+      @keyframes grad-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+      .hero-sub { font-size: clamp(16.5px, 2.4vw, 19px); color: var(--muted); margin: 22px 0 0; max-width: 34em; }
       .hero-sub strong { color: var(--ink); }
       .hero-facts {
         display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-        margin: 28px 0 0; padding: 0; list-style: none;
+        margin: 34px 0 0; padding: 0; list-style: none;
       }
       .hero-facts li {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 16px 14px; text-align: center;
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 16px 13px;
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       }
-      .hero-facts .num { display: block; font-size: 26px; font-weight: 750; line-height: 1.2; color: var(--accent-strong); }
-      .hero-facts .lbl { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+      .hero-facts .num {
+        display: block; font-family: var(--mono); font-size: 30px; font-weight: 700;
+        line-height: 1.15; font-variant-numeric: tabular-nums;
+      }
+      .hero-facts .num.grad-num {
+        background: linear-gradient(92deg, #5ea8ff, var(--cyan));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .hero-facts .lbl { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+      .hero-note {
+        display: flex; align-items: center; gap: 9px;
+        font-family: var(--mono); font-size: 12px; letter-spacing: .08em;
+        color: var(--faint); margin: 16px 0 0;
+      }
+      .hero-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 2px solid var(--cyan); flex: none; }
       @media (max-width: 480px) {
-        .hero-facts { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-        .hero-facts li { padding: 12px 6px; }
-        .hero-facts .num { font-size: 20px; }
-        .hero-facts .lbl { font-size: 12px; }
+        .hero-facts { gap: 8px; }
+        .hero-facts li { padding: 13px 10px 10px; }
+        .hero-facts .num { font-size: 23px; }
+        .hero-facts .lbl { font-size: 11.5px; }
       }
 
-      /* ---------- schematic ---------- */
+      /* 线路配置图玻璃面板 */
       .schematic {
-        margin: 30px 0 0; background: var(--surface);
-        border: 1px solid var(--line); border-radius: var(--radius);
-        padding: 18px 10px 8px;
+        margin: 0; position: relative;
+        background: var(--panel); border: 1px solid var(--line-strong);
+        border-radius: 22px; padding: 14px;
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 34px 80px rgba(0, 0, 0, .5), 0 0 0 1px rgba(55, 224, 200, .06), 0 0 90px rgba(46, 124, 246, .22);
       }
-      .schematic svg { display: block; width: 100%; height: auto; }
-      .schematic img.diagram { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
-      .schematic figcaption { text-align: center; font-size: 12.5px; color: var(--muted); padding: 10px 12px 8px; line-height: 1.6; }
-      .brand-icon { width: 36px; height: 36px; border-radius: 9px; flex: none; display: block; }
-      .app-icon { width: 88px; height: 88px; border-radius: 20px; display: block; margin: 0 0 20px; box-shadow: 0 10px 28px rgba(11,127,196,.28); }
+      .schematic .panel-head {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
+        color: var(--muted); text-transform: uppercase; padding: 2px 4px 12px;
+      }
+      .schematic .panel-head .live { color: var(--cyan); display: inline-flex; gap: 7px; align-items: center; }
+      .schematic .panel-head .live::before {
+        content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan);
+        animation: pulse 2.2s ease-in-out infinite;
+      }
+      .diagram-frame { position: relative; border-radius: 14px; overflow: hidden; }
+      .schematic img.diagram { display: block; width: 100%; height: auto; background: #fff; }
+      .diagram-frame::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(180deg, rgba(46, 124, 246, .10), transparent 26%, transparent 78%, rgba(7, 9, 13, .22));
+      }
+      .station-dot {
+        position: absolute; width: 9px; height: 9px; border-radius: 50%;
+        border: 2px solid #fff; background: var(--blue); pointer-events: none;
+        box-shadow: 0 0 0 4px rgba(46, 124, 246, .35), 0 0 16px rgba(55, 224, 200, .8);
+        animation: pulse 2.8s ease-in-out infinite;
+      }
+      .schematic figcaption { font-size: 12.5px; color: var(--muted); padding: 13px 6px 4px; line-height: 1.65; }
+      .schematic figcaption a { color: #7cc0ff; }
 
-      /* ---------- sections ---------- */
-      section { padding: 44px 0 4px; }
-      h2 { font-size: clamp(23px, 5.6vw, 30px); margin: 0 0 8px; line-height: 1.3; }
-      .section-lead { color: var(--muted); margin: 0 0 22px; max-width: 42em; }
+      /* ---------- 通用板块 ---------- */
+      section { padding: 66px 0 6px; }
+      .section-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+      .section-index { font-family: var(--mono); font-size: 13px; color: var(--cyan); letter-spacing: .14em; flex: none; }
+      h2 { font-size: clamp(27px, 4.6vw, 38px); margin: 0; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+      .section-lead { color: var(--muted); margin: 0 0 28px; max-width: 44em; }
+      .section-lead strong { color: var(--ink); }
       p { margin: 0 0 14px; }
 
-      .features { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0; margin: 0; list-style: none; }
-      @media (min-width: 720px) { .features { grid-template-columns: 1fr 1fr; } }
+      /* 入场动画（JS 门控，无 JS 内容可见） */
+      .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.22, .61, .21, 1); }
+      .js .reveal.in { opacity: 1; transform: none; }
+      .js .reveal.d1 { transition-delay: .08s; } .js .reveal.d2 { transition-delay: .16s; }
+      .js .reveal.d3 { transition-delay: .24s; } .js .reveal.d4 { transition-delay: .32s; }
+      .js .reveal.d5 { transition-delay: .4s; } .js .reveal.d6 { transition-delay: .48s; }
+
+      /* ---------- 功能：调度屏卡片 ---------- */
+      .features {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+        padding: 0; margin: 0; list-style: none;
+      }
+      @media (max-width: 920px) { .features { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
       .feature {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 20px;
+        position: relative; overflow: hidden;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px 22px 20px;
+        transition: transform .35s ease, border-color .35s ease, background .35s ease;
       }
-      .feature h3 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+      .feature::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+        background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(94, 168, 255, .16), transparent 65%);
+        transition: opacity .35s ease;
+      }
+      .feature:hover { transform: translateY(-4px); border-color: var(--line-strong); background: var(--panel-strong); }
+      .feature:hover::before { opacity: 1; }
+      .feature.wide { grid-column: span 2; }
+      @media (max-width: 600px) { .feature.wide { grid-column: span 1; } }
+      .feature .f-tag {
+        display: flex; justify-content: space-between; align-items: center;
+        font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
+        color: var(--faint); text-transform: uppercase; margin-bottom: 16px;
+      }
+      .feature .f-tag .f-dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--blue); background: var(--bg); }
+      .feature h3 { margin: 0 0 7px; font-size: 19px; font-weight: 750; }
+      .feature h3 a { color: var(--ink); text-decoration: none; }
+      .feature h3 a:hover { color: #7cc0ff; }
+      .feature h3 a::after { content: " ↗"; font-size: .78em; color: var(--cyan); }
       .feature p { margin: 0; color: var(--muted); font-size: 15px; }
-      .badge {
-        flex: none; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px;
-        display: inline-grid; place-items: center;
-        color: #fff; font-size: 14px; font-weight: 700; line-height: 1;
-      }
-      .b-blue { background: #0b7fc4; } .b-green { background: #1c7c4d; }
-      .b-amber { background: #c26a10; } .b-purple { background: #6b4fa1; }
-      .b-red { background: #c0392b; }
 
+      /* ---------- 最新测试版：日志式 ---------- */
+      .latest-grid {
+        display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: start;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+        padding: 34px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      }
+      @media (max-width: 820px) { .latest-grid { grid-template-columns: 1fr; gap: 24px; padding: 26px 22px; } }
+      .latest-version {
+        font-family: var(--mono); font-size: clamp(52px, 8vw, 84px); font-weight: 700;
+        line-height: 1.05; letter-spacing: -.02em; margin: 6px 0 10px;
+        background: linear-gradient(92deg, #5ea8ff, var(--cyan));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .latest-meta { font-family: var(--mono); font-size: 13px; color: var(--muted); line-height: 2; }
+      .latest-meta strong { color: var(--ink); }
+      .log { margin: 0; padding: 0; list-style: none; }
+      .log li {
+        display: grid; grid-template-columns: 74px 1fr; gap: 16px;
+        padding: 15px 2px; border-top: 1px solid var(--line);
+        font-size: 15.5px;
+      }
+      .log li:first-child { border-top: 0; padding-top: 4px; }
+      .log .log-id { font-family: var(--mono); font-size: 12px; color: var(--cyan); letter-spacing: .1em; padding-top: 4px; }
+      @media (max-width: 480px) { .log li { grid-template-columns: 58px 1fr; gap: 10px; } }
+
+      /* ---------- 关于 / 说明 / 英文 ---------- */
       .panel {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 22px 20px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 22px; padding: 28px;
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       }
-      .panel p:last-child { margin-bottom: 0; }
-      .checklist { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-      .checklist li { padding-left: 30px; position: relative; }
+      @media (max-width: 600px) { .panel { padding: 22px 20px; } }
+      .checklist { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+      .checklist li { padding-left: 28px; position: relative; color: var(--muted); }
       .checklist li::before {
-        content: "✓"; position: absolute; left: 0; top: 1px;
-        width: 21px; height: 21px; border-radius: 50%;
-        background: var(--green-soft); color: var(--green);
-        font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+        content: ""; position: absolute; left: 2px; top: 9px;
+        width: 9px; height: 9px; border-radius: 50%;
+        border: 2px solid var(--cyan); background: var(--bg);
+        box-shadow: 0 0 10px rgba(55, 224, 200, .55);
       }
-      .checklist strong { font-weight: 650; }
-
+      .checklist strong { color: var(--ink); font-weight: 700; }
       .notice {
-        border: 1px solid var(--line); border-radius: var(--radius);
-        background: var(--amber-soft); padding: 20px;
+        border: 1px solid rgba(240, 178, 105, .35); border-left: 3px solid var(--amber);
+        border-radius: var(--radius); background: rgba(240, 178, 105, .07); padding: 22px 24px;
       }
       .notice h2 { font-size: 19px; margin-bottom: 6px; }
-      .notice p { margin: 0; font-size: 15px; }
+      .notice p { margin: 0; font-size: 15px; color: var(--muted); }
+      .en-block { color: var(--muted); font-size: 15.5px; max-width: 52em; }
+      .en-block strong { color: var(--ink); }
 
-      /* ---------- contact ---------- */
-      .contact-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-      @media (min-width: 720px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+      /* ---------- 联系 ---------- */
+      .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 720px) { .contact-grid { grid-template-columns: 1fr; } }
       .contact-card {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 20px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 24px;
+        transition: transform .35s ease, border-color .35s ease;
       }
-      .contact-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--muted); font-weight: 600; }
-      .contact-value { font-size: 18px; font-weight: 650; word-break: break-all; margin: 0 0 12px; }
-      .contact-value a { text-decoration: none; }
-      .contact-value a:hover { text-decoration: underline; }
+      .contact-card:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+      .contact-card h3 {
+        margin: 0 0 8px; font-family: var(--mono); font-size: 12px;
+        letter-spacing: .2em; color: var(--faint); text-transform: uppercase; font-weight: 600;
+      }
+      .contact-value { font-size: 19px; font-weight: 700; word-break: break-all; margin: 0 0 16px; }
+      .contact-value a { color: var(--ink); text-decoration: none; }
+      .contact-value a:hover { color: #7cc0ff; text-decoration: underline; }
       .btn {
-        appearance: none; border: 1px solid var(--line); background: var(--bg);
-        color: var(--ink); font: inherit; font-size: 14px; font-weight: 600;
-        padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 38px;
+        appearance: none; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .05);
+        color: var(--ink); font: inherit; font-size: 14px; font-weight: 650;
+        padding: 0 20px; border-radius: 999px; cursor: pointer; min-height: 42px; min-width: 112px;
+        transition: background .2s ease, border-color .2s ease, transform .2s ease;
       }
-      .btn:hover, .btn:focus-visible { border-color: var(--accent); color: var(--accent-strong); }
-      .btn[aria-live] { min-width: 96px; }
+      .btn:hover, .btn:focus-visible { background: rgba(46, 124, 246, .22); border-color: var(--blue); }
+      .btn:active { transform: scale(.97); }
 
-      .en-block { color: var(--muted); font-size: 15.5px; }
-      .en-block h2 { color: var(--ink); }
-
-      /* ---------- footer ---------- */
+      /* ---------- 页脚 ---------- */
       footer.site {
-        margin-top: 52px; border-top: 1px solid var(--line);
-        padding: 26px 0 34px; color: var(--muted); font-size: 14px;
+        margin-top: 76px; border-top: 1px solid var(--line);
+        padding: 32px 0 40px; color: var(--muted); font-size: 14px;
       }
-      .footer-links { display: flex; gap: 6px 22px; flex-wrap: wrap; margin-bottom: 12px; }
+      .footer-links { display: flex; gap: 6px 26px; flex-wrap: wrap; margin-bottom: 14px; }
       .footer-links a {
-        color: var(--ink); text-decoration: none; font-weight: 600;
-        padding: 6px 2px; min-height: 36px; display: inline-flex; align-items: center;
+        color: var(--ink); text-decoration: none; font-weight: 650;
+        min-height: 42px; display: inline-flex; align-items: center;
       }
-      .footer-links a:hover { color: var(--accent-strong); text-decoration: underline; }
+      .footer-links a:hover { color: #7cc0ff; text-decoration: underline; }
       footer.site p { margin: 0 0 6px; }
+      footer.site .copyright { font-family: var(--mono); font-size: 12.5px; color: var(--faint); margin-top: 14px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        .js .reveal { opacity: 1; transform: none; }
+      }
     </style>
   </head>
   <body>
-    <header class="site">
-      <div class="wrap site-inner">
+    <header class="site" id="site-header">
+      <div class="nav-pill">
         <a class="brand" href="./" aria-label="轻地铁 Subway Lite 首页">
-          <img class="brand-icon" src="icon.jpg" alt="" width="36" height="36" />
+          <img class="brand-icon" src="icon.jpg" alt="" width="34" height="34" />
           <span class="brand-name">轻地铁<small>Subway Lite</small></span>
         </a>
         <nav class="site-nav" aria-label="页面导航">
@@ -238,63 +411,89 @@
           <a href="#english">English</a>
           <a href="#contact">联系我们</a>
         </nav>
+        <a class="nav-status" href="#latest"><span class="dot" aria-hidden="true"></span>26C36 测试中</a>
       </div>
     </header>
 
     <main class="wrap">
       <!-- Hero -->
       <div class="hero">
-        <p class="status-pill"><span class="dot" aria-hidden="true"></span>正在测试中 · 最新测试版 26C36 · 正式版尚未上架</p>
-        <img class="app-icon" src="icon.jpg" alt="轻地铁 Subway Lite 图标" width="88" height="88" />
-        <h1>轻地铁 <span class="en">Subway Lite</span></h1>
-        <p class="hero-sub">
-          一款<strong>独立开发的非官方城市轨道交通查询工具</strong>，覆盖
-          <strong>48 座城市</strong>。查线路图、规划换乘路线、估算票价、看首末班车，
-          打开就能用，<strong>无需注册登录</strong>。
-        </p>
-        <ul class="hero-facts">
-          <li><span class="num">48</span><span class="lbl">座城市覆盖</span></li>
-          <li><span class="num">免登录</span><span class="lbl">无需注册账号</span></li>
-          <li><span class="num">本机计算</span><span class="lbl">定位不上传</span></li>
-        </ul>
+        <div>
+          <p class="eyebrow reveal">非官方城市轨道交通查询工具</p>
+          <p class="status-line reveal d1"><span class="dot" aria-hidden="true"></span>正在测试中 · 最新测试版 26C36 · 正式版尚未上架</p>
+          <h1 class="reveal d1">
+            <span class="h1-name"><img src="icon.jpg" alt="轻地铁 Subway Lite 图标" width="46" height="46" />轻地铁 <span class="en">Subway Lite</span></span>
+            <span class="h1-slogan">一座城市的<br /><span class="grad">轨道全貌</span></span>
+          </h1>
+          <p class="hero-sub reveal d2">
+            一款<strong>独立开发的非官方城市轨道交通查询工具</strong>，覆盖
+            <strong>48 座城市</strong>。查线路图、规划换乘路线、估算票价、看首末班车，
+            打开就能用，<strong>无需注册登录</strong>。
+          </p>
+          <ul class="hero-facts reveal d3">
+            <li><span class="num grad-num" data-count="48">48</span><span class="lbl">座城市覆盖</span></li>
+            <li><span class="num grad-num" data-count="634">634</span><span class="lbl">车型条目</span></li>
+            <li><span class="num">免登录</span><span class="lbl">无需注册账号</span></li>
+          </ul>
+          <p class="hero-note reveal d4">本机计算 · 定位不上传</p>
+        </div>
 
-        <figure class="schematic">
-          <img class="diagram" src="beijing-metro-diagram.jpg" alt="北京地铁线路配置图局部：西直门、复兴门、西单、天安门西等车站与线路配线" width="1206" height="1055" loading="lazy" />
+        <figure class="schematic reveal d2">
+          <div class="panel-head" aria-hidden="true">
+            <span>Beijing · Track Diagram</span>
+            <span class="live">Live</span>
+          </div>
+          <div class="diagram-frame">
+            <img class="diagram" src="beijing-metro-diagram.jpg" alt="北京地铁线路配置图局部：西直门、复兴门、西单、天安门西等车站与线路配线" width="1206" height="1055" loading="lazy" />
+            <span class="station-dot" style="left:18%;top:22%" aria-hidden="true"></span>
+            <span class="station-dot" style="left:52%;top:48%;animation-delay:.7s" aria-hidden="true"></span>
+            <span class="station-dot" style="left:80%;top:70%;animation-delay:1.4s" aria-hidden="true"></span>
+          </div>
           <figcaption>北京地铁线路配置图（局部）。图片来源：作者 SierraQin，<a href="https://github.com/SierraQin/metro" target="_blank" rel="noopener">SierraQin/metro《北京市轨道交通线路配置图》</a>，按 CC0 1.0 协议授权使用。该图仅表示线路与车站之间的逻辑关系，并非按真实比例绘制，不应作为规划出行的依据。</figcaption>
         </figure>
       </div>
 
       <!-- Features -->
       <section id="features" aria-labelledby="features-title">
-        <h2 id="features-title">功能</h2>
-        <p class="section-lead">围绕日常出行最常查的几件事设计：坐哪条线、在哪换乘、多少钱、几点收车、最近的站怎么走。</p>
+        <div class="section-head reveal">
+          <span class="section-index" aria-hidden="true">01 /</span>
+          <h2 id="features-title">功能</h2>
+        </div>
+        <p class="section-lead reveal d1">围绕日常出行最常查的几件事设计：坐哪条线、在哪换乘、多少钱、几点收车、最近的站怎么走。</p>
         <ul class="features">
-          <li class="feature">
-            <h3><span class="badge b-blue" aria-hidden="true">图</span>线路图</h3>
+          <li class="feature reveal">
+            <div class="f-tag" aria-hidden="true"><span>F-01 · Map</span><span class="f-dot"></span></div>
+            <h3>线路图</h3>
             <p>查看 48 座城市的轨道交通线路图，线路走向与换乘站一目了然，出行前先看清全貌。</p>
           </li>
-          <li class="feature">
-            <h3><span class="badge b-green" aria-hidden="true">换</span>换乘路线规划</h3>
+          <li class="feature reveal d1">
+            <div class="f-tag" aria-hidden="true"><span>F-02 · Route</span><span class="f-dot"></span></div>
+            <h3>换乘路线规划</h3>
             <p>输入出发站和到达站，规划乘车路线与换乘方案，帮你比较不同走法的站数与换乘次数。</p>
           </li>
-          <li class="feature">
-            <h3><span class="badge b-amber" aria-hidden="true">¥</span>票价估算</h3>
+          <li class="feature reveal d2">
+            <div class="f-tag" aria-hidden="true"><span>F-03 · Fare</span><span class="f-dot"></span></div>
+            <h3>票价估算</h3>
             <p>按乘车里程估算票价，出发前对花费心里有数。估算结果仅供参考，实际票价以运营方公布为准。</p>
           </li>
-          <li class="feature">
-            <h3><span class="badge b-purple" aria-hidden="true">时</span>首末班车与车站查询</h3>
+          <li class="feature reveal">
+            <div class="f-tag" aria-hidden="true"><span>F-04 · Time</span><span class="f-dot"></span></div>
+            <h3>首末班车与车站查询</h3>
             <p>查询各站的首班车、末班车时间与车站信息，赶早班、乘末班都不慌。</p>
           </li>
-          <li class="feature">
-            <h3><span class="badge b-red" aria-hidden="true">近</span>附近车站</h3>
+          <li class="feature reveal d1">
+            <div class="f-tag" aria-hidden="true"><span>F-05 · Nearby</span><span class="f-dot"></span></div>
+            <h3>附近车站</h3>
             <p>定位只用于查找你附近的车站，在本机完成计算，不上传你的位置信息。</p>
           </li>
-          <li class="feature">
-            <h3><span class="badge b-blue" aria-hidden="true">免</span>无需注册登录</h3>
+          <li class="feature reveal d2">
+            <div class="f-tag" aria-hidden="true"><span>F-06 · Open</span><span class="f-dot"></span></div>
+            <h3>无需注册登录</h3>
             <p>不设账号体系，打开即可查询。不用填手机号，不用记密码。</p>
           </li>
-          <li class="feature">
-            <h3><span class="badge b-green" aria-hidden="true">车</span><a href="trains.html">车型检索</a></h3>
+          <li class="feature wide reveal">
+            <div class="f-tag" aria-hidden="true"><span>F-07 · Trains</span><span class="f-dot"></span></div>
+            <h3><a href="trains.html">车型检索</a></h3>
             <p>35 座城市、634 条车型条目，带车头抠图渲染图，可按城市筛选，搜索型号、线路与制造商，查看编组、供电与列车编号等详情。</p>
           </li>
         </ul>
@@ -302,25 +501,40 @@
 
       <!-- Latest beta -->
       <section id="latest" aria-labelledby="latest-title">
-        <h2 id="latest-title">最新测试版</h2>
-        <p class="section-lead"><strong>1.0.0（Build 26C36）</strong>· 2026 年 12 月 20 日更新 · 正在 TestFlight 测试中，正式版尚未上架应用商店。</p>
-        <div class="panel">
-          <ul class="checklist">
-            <li>车型图纠正与占位图更新，车型检索同步带车头抠图渲染图。</li>
-            <li>上海 22 号线（崇明线）预计开通时间更新为 2027 年。</li>
-            <li>香港落马洲、粉岭站位显示错开，避免重叠。</li>
-            <li>时刻表页点击线路时，如有大型活动、恶劣天气、降速或加车等官方消息，会弹出卡片提示。</li>
-            <li>更新页样式调整，版本号旁显示 Build 号。</li>
-            <li>App 内隐私政策改为跳转官网查看。</li>
+        <div class="section-head reveal">
+          <span class="section-index" aria-hidden="true">02 /</span>
+          <h2 id="latest-title">最新测试版</h2>
+        </div>
+        <p class="section-lead reveal d1"><strong>1.0.0（Build 26C36）</strong>· 2026 年 12 月 20 日更新 · 正在 TestFlight 测试中，正式版尚未上架应用商店。</p>
+        <div class="latest-grid reveal d2">
+          <div>
+            <p class="eyebrow" style="margin-bottom:4px">Build</p>
+            <p class="latest-version">26C36</p>
+            <p class="latest-meta">
+              VERSION <strong>1.0.0</strong><br />
+              UPDATED <strong>2026-12-20</strong><br />
+              CHANNEL <strong>TestFlight</strong>
+            </p>
+          </div>
+          <ul class="log">
+            <li><span class="log-id" aria-hidden="true">LOG-01</span><span>车型图纠正与占位图更新，车型检索同步带车头抠图渲染图。</span></li>
+            <li><span class="log-id" aria-hidden="true">LOG-02</span><span>上海 22 号线（崇明线）预计开通时间更新为 2027 年。</span></li>
+            <li><span class="log-id" aria-hidden="true">LOG-03</span><span>香港落马洲、粉岭站位显示错开，避免重叠。</span></li>
+            <li><span class="log-id" aria-hidden="true">LOG-04</span><span>时刻表页点击线路时，如有大型活动、恶劣天气、降速或加车等官方消息，会弹出卡片提示。</span></li>
+            <li><span class="log-id" aria-hidden="true">LOG-05</span><span>更新页样式调整，版本号旁显示 Build 号。</span></li>
+            <li><span class="log-id" aria-hidden="true">LOG-06</span><span>App 内隐私政策改为跳转官网查看。</span></li>
           </ul>
         </div>
       </section>
 
       <!-- About -->
       <section id="about" aria-labelledby="about-title">
-        <h2 id="about-title">关于轻地铁</h2>
-        <p class="section-lead">轻地铁 Subway Lite 由个人独立开发，与任何城市的轨道交通运营方无关，是一款非官方的查询工具。</p>
-        <div class="panel">
+        <div class="section-head reveal">
+          <span class="section-index" aria-hidden="true">03 /</span>
+          <h2 id="about-title">关于轻地铁</h2>
+        </div>
+        <p class="section-lead reveal d1">轻地铁 Subway Lite 由个人独立开发，与任何城市的轨道交通运营方无关，是一款非官方的查询工具。</p>
+        <div class="panel reveal d2">
           <ul class="checklist">
             <li><strong>覆盖 48 座城市</strong>的城市轨道交通线路与车站信息。</li>
             <li><strong>无需注册登录</strong>，所有查询功能打开即可使用。</li>
@@ -332,7 +546,7 @@
 
       <!-- Disclaimer -->
       <section aria-labelledby="notice-title">
-        <div class="notice">
+        <div class="notice reveal">
           <h2 id="notice-title">重要说明</h2>
           <p>票价是按里程的估算值，线路、时刻与运营信息仅供参考，以各城市运营方官方发布为准。出行前请留意运营方的最新公告，以免耽误行程。</p>
         </div>
@@ -340,15 +554,18 @@
 
       <!-- English -->
       <section id="english" class="en-block" lang="en" aria-labelledby="english-title">
-        <h2 id="english-title">Subway Lite in English</h2>
-        <p>
+        <div class="section-head reveal">
+          <span class="section-index" aria-hidden="true">04 /</span>
+          <h2 id="english-title" style="color:var(--ink)">Subway Lite in English</h2>
+        </div>
+        <p class="reveal d1">
           Subway Lite （轻地铁） is an independently developed, unofficial urban rail transit
           reference app covering <strong>48 cities</strong>. It offers line maps, transfer route
           planning, fare estimates, first/last train times, station lookup, and nearby stations —
           with <strong>no account or sign-in required</strong>. Location is used only to find
           nearby stations and is processed on your device, never uploaded.
         </p>
-        <p>
+        <p class="reveal d2">
           Fares are distance-based estimates; line, timetable, and service information is for
           reference only — please rely on each city's official operator announcements. The app is
           currently in testing (latest beta build 26C36, updated December 20, 2026) and has not
@@ -358,17 +575,20 @@
 
       <!-- Contact -->
       <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">联系我们</h2>
-        <p class="section-lead">使用中遇到问题、发现数据有误，或想聊聊测试与发布消息，欢迎通过下面两种方式联系。</p>
+        <div class="section-head reveal">
+          <span class="section-index" aria-hidden="true">05 /</span>
+          <h2 id="contact-title">联系我们</h2>
+        </div>
+        <p class="section-lead reveal d1">使用中遇到问题、发现数据有误，或想聊聊测试与发布消息，欢迎通过下面两种方式联系。</p>
         <div class="contact-grid">
-          <div class="contact-card">
-            <h3>电子邮箱</h3>
+          <div class="contact-card reveal">
+            <h3>电子邮箱 · Email</h3>
             <p class="contact-value"><a href="mailto:subwaylite.app@gmail.com">subwaylite.app@gmail.com</a></p>
             <button class="btn" type="button" data-copy="subwaylite.app@gmail.com">复制邮箱</button>
           </div>
-          <div class="contact-card">
-            <h3>QQ 交流群</h3>
-            <p class="contact-value">619939041</p>
+          <div class="contact-card reveal d1">
+            <h3>QQ 交流群 · QQ Group</h3>
+            <p class="contact-value mono">619939041</p>
             <button class="btn" type="button" data-copy="619939041">复制群号</button>
           </div>
         </div>
@@ -383,12 +603,78 @@
         </nav>
         <p>轻地铁 Subway Lite — 独立开发的非官方城市轨道交通查询工具，覆盖 48 座城市。</p>
         <p>票价为按里程的估算值，线路、时刻与运营信息仅供参考，以各城市运营方官方发布为准。</p>
-        <p>© 2026 轻地铁 Subway Lite</p>
+        <p class="copyright">© 2026 轻地铁 Subway Lite</p>
       </div>
     </footer>
 
     <script>
       (function () {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* 导航滚动加深 */
+        var header = document.getElementById("site-header");
+        function onScroll() {
+          if (window.scrollY > 24) header.classList.add("scrolled");
+          else header.classList.remove("scrolled");
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        /* 入场动画 */
+        var revealEls = document.querySelectorAll(".reveal");
+        if (reduced || !("IntersectionObserver" in window)) {
+          Array.prototype.forEach.call(revealEls, function (el) { el.classList.add("in"); });
+        } else {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in");
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+          Array.prototype.forEach.call(revealEls, function (el) { io.observe(el); });
+        }
+
+        /* 数字 count-up */
+        var counters = document.querySelectorAll("[data-count]");
+        function countUp(el) {
+          var target = parseInt(el.getAttribute("data-count"), 10);
+          if (reduced || isNaN(target)) { el.textContent = String(target); return; }
+          var start = null, duration = 1400;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / duration, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = String(Math.round(target * eased));
+            if (p < 1) window.requestAnimationFrame(step);
+          }
+          el.textContent = "0";
+          window.requestAnimationFrame(step);
+        }
+        if ("IntersectionObserver" in window && !reduced) {
+          var cio = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) { countUp(entry.target); cio.unobserve(entry.target); }
+            });
+          }, { threshold: 0.4 });
+          Array.prototype.forEach.call(counters, function (el) { cio.observe(el); });
+        } else {
+          Array.prototype.forEach.call(counters, countUp);
+        }
+
+        /* 功能卡鼠标跟随高光 */
+        if (!reduced && window.matchMedia("(hover: hover)").matches) {
+          Array.prototype.forEach.call(document.querySelectorAll(".feature"), function (card) {
+            card.addEventListener("pointermove", function (e) {
+              var r = card.getBoundingClientRect();
+              card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+              card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+            });
+          });
+        }
+
+        /* 复制按钮 */
         var buttons = document.querySelectorAll("[data-copy]");
         Array.prototype.forEach.call(buttons, function (btn) {
           var original = btn.textContent;
