@@ -10,7 +10,9 @@
     <meta property="og:title" content="轻地铁 Subway Lite — 48 城轨道交通查询工具" />
     <meta property="og:description" content="覆盖 48 座城市：线路图、换乘路线规划、票价估算、首末班车与车站查询、附近车站。无需注册登录。" />
     <meta property="og:locale" content="zh_CN" />
-    <link rel="icon" href="data:," />
+    <meta property="og:image" content="https://andy-transport.github.io/icon.jpg" />
+    <link rel="icon" type="image/jpeg" href="icon.jpg" />
+    <link rel="apple-touch-icon" href="icon.jpg" />
     <title>轻地铁 Subway Lite 官网 — 48 城地铁线路图、换乘规划与票价估算</title>
     <style>
       :root {
@@ -135,7 +137,10 @@
         padding: 18px 10px 8px;
       }
       .schematic svg { display: block; width: 100%; height: auto; }
-      .schematic figcaption { text-align: center; font-size: 12.5px; color: var(--muted); padding: 4px 12px 8px; }
+      .schematic img.diagram { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+      .schematic figcaption { text-align: center; font-size: 12.5px; color: var(--muted); padding: 10px 12px 8px; line-height: 1.6; }
+      .brand-icon { width: 36px; height: 36px; border-radius: 9px; flex: none; display: block; }
+      .app-icon { width: 88px; height: 88px; border-radius: 20px; display: block; margin: 0 0 20px; box-shadow: 0 10px 28px rgba(11,127,196,.28); }
 
       /* ---------- sections ---------- */
       section { padding: 44px 0 4px; }
@@ -222,7 +227,7 @@
     <header class="site">
       <div class="wrap site-inner">
         <a class="brand" href="./" aria-label="轻地铁 Subway Lite 首页">
-          <span class="brand-mark" aria-hidden="true">轻</span>
+          <img class="brand-icon" src="icon.jpg" alt="" width="36" height="36" />
           <span class="brand-name">轻地铁<small>Subway Lite</small></span>
         </a>
         <nav class="site-nav" aria-label="页面导航">
@@ -238,6 +243,7 @@
       <!-- Hero -->
       <div class="hero">
         <p class="status-pill"><span class="dot" aria-hidden="true"></span>正在测试中 · 正式版尚未上架</p>
+        <img class="app-icon" src="icon.jpg" alt="轻地铁 Subway Lite 图标" width="88" height="88" />
         <h1>轻地铁 <span class="en">Subway Lite</span></h1>
         <p class="hero-sub">
           一款<strong>独立开发的非官方城市轨道交通查询工具</strong>，覆盖
@@ -250,37 +256,9 @@
           <li><span class="num">本机计算</span><span class="lbl">定位不上传</span></li>
         </ul>
 
-        <figure class="schematic" aria-label="地铁线路示意图">
-          <svg viewBox="0 0 720 240" role="img" aria-labelledby="schem-title schem-desc">
-            <title id="schem-title">地铁线路示意图</title>
-            <desc id="schem-desc">三条不同颜色的线路在换乘站交汇的示意图形，仅为装饰，不代表任何真实城市的线路。</desc>
-            <!-- blue line -->
-            <path d="M30 60 H300 L420 60 H690" fill="none" stroke="#0b7fc4" stroke-width="9" stroke-linecap="round"/>
-            <!-- green line -->
-            <path d="M120 215 V120 Q120 95 145 95 H575 Q600 95 600 70 V30" fill="none" stroke="#1c7c4d" stroke-width="9" stroke-linecap="round"/>
-            <!-- purple line -->
-            <path d="M60 215 L300 60 L470 175 H690" fill="none" stroke="#6b4fa1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- stations -->
-            <g fill="var(--surface)" stroke-width="4">
-              <circle cx="30" cy="60" r="8" stroke="#0b7fc4"/>
-              <circle cx="165" cy="60" r="8" stroke="#0b7fc4"/>
-              <circle cx="555" cy="60" r="8" stroke="#0b7fc4"/>
-              <circle cx="690" cy="60" r="8" stroke="#0b7fc4"/>
-              <circle cx="120" cy="215" r="8" stroke="#1c7c4d"/>
-              <circle cx="120" cy="150" r="8" stroke="#1c7c4d"/>
-              <circle cx="600" cy="30" r="8" stroke="#1c7c4d"/>
-              <circle cx="60" cy="215" r="8" stroke="#6b4fa1"/>
-              <circle cx="470" cy="175" r="8" stroke="#6b4fa1"/>
-              <circle cx="690" cy="175" r="8" stroke="#6b4fa1"/>
-            </g>
-            <!-- interchange stations -->
-            <g fill="var(--surface)" stroke="var(--ink)" stroke-width="4">
-              <circle cx="300" cy="60" r="11"/>
-              <circle cx="420" cy="95" r="11"/>
-            </g>
-            <circle cx="420" cy="60" r="8" fill="var(--surface)" stroke="#0b7fc4" stroke-width="4"/>
-          </svg>
-          <figcaption>线路示意图，仅为装饰，不代表任何真实城市的线路走向。</figcaption>
+        <figure class="schematic">
+          <img class="diagram" src="beijing-metro-diagram.jpg" alt="北京地铁线路配置图局部：西直门、复兴门、西单、天安门西等车站与线路配线" width="1206" height="1055" loading="lazy" />
+          <figcaption>北京地铁线路配置图（局部）。图片来源：作者 SierraQin，<a href="https://github.com/SierraQin/metro" target="_blank" rel="noopener">SierraQin/metro《北京市轨道交通线路配置图》</a>，按 CC0 1.0 协议授权使用。该图仅表示线路与车站之间的逻辑关系，并非按真实比例绘制，不应作为规划出行的依据。</figcaption>
         </figure>
       </div>
 
