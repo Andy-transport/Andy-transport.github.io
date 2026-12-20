@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="轻地铁 Subway Lite 是一款独立开发的非官方城市轨道交通查询工具，覆盖 48 座城市，提供线路图、换乘路线规划、票价估算、首末班车与车站查询、附近车站等功能，无需注册登录。" />
+    <meta name="keywords" content="轻地铁,Subway Lite,地铁查询,线路图,换乘规划,票价估算,首末班车,车站查询,附近车站" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="轻地铁 Subway Lite — 48 城轨道交通查询工具" />
+    <meta property="og:description" content="覆盖 48 座城市：线路图、换乘路线规划、票价估算、首末班车与车站查询、附近车站。无需注册登录。" />
+    <meta property="og:locale" content="zh_CN" />
+    <link rel="icon" href="data:," />
+    <title>轻地铁 Subway Lite 官网 — 48 城地铁线路图、换乘规划与票价估算</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7fa;
+        --surface: #ffffff;
+        --ink: #101820;
+        --muted: #55636f;
+        --line: #dce5ec;
+        --accent: #0b7fc4;
+        --accent-strong: #075f94;
+        --accent-soft: #e3f1fa;
+        --amber: #b25e09;
+        --amber-soft: #fdf0dd;
+        --green: #1c7c4d;
+        --green-soft: #e2f3e9;
+        --purple: #6b4fa1;
+        --red: #c0392b;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1218;
+          --surface: #141d26;
+          --ink: #eef4f9;
+          --muted: #9db0bf;
+          --line: #263543;
+          --accent: #45b3ec;
+          --accent-strong: #7ccbf5;
+          --accent-soft: #123044;
+          --amber: #f0b269;
+          --amber-soft: #33240f;
+          --green: #5fcb92;
+          --green-soft: #12301f;
+          --purple: #b49ae0;
+          --red: #f08a7d;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      a { color: var(--accent-strong); }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- header ---------- */
+      header.site {
+        position: sticky; top: 0; z-index: 10;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        -webkit-backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .site-inner {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; min-height: 56px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: 40px; }
+      .brand-mark {
+        width: 34px; height: 34px; border-radius: 9px; flex: none;
+        background: var(--accent); color: #fff;
+        display: grid; place-items: center;
+        font-weight: 700; font-size: 19px; line-height: 1;
+      }
+      .brand-name { font-weight: 700; font-size: 17px; letter-spacing: .01em; }
+      .brand-name small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }
+      nav.site-nav { display: flex; gap: 2px; flex-wrap: wrap; }
+      nav.site-nav a {
+        color: var(--muted); text-decoration: none; font-size: 14.5px;
+        padding: 8px 10px; border-radius: 8px; min-height: 38px;
+        display: inline-flex; align-items: center;
+      }
+      nav.site-nav a:hover, nav.site-nav a:focus-visible { color: var(--ink); background: var(--accent-soft); }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 44px 0 8px; }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--amber-soft); color: var(--amber);
+        font-size: 13.5px; font-weight: 600;
+        padding: 5px 13px; border-radius: 999px; margin: 0 0 18px;
+      }
+      .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
+      h1 { font-size: clamp(34px, 8vw, 54px); line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+      h1 .en { color: var(--accent); }
+      .hero-sub { font-size: clamp(17px, 4.4vw, 21px); color: var(--muted); margin: 10px 0 0; max-width: 38em; }
+      .hero-sub strong { color: var(--ink); }
+      .hero-facts {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        margin: 28px 0 0; padding: 0; list-style: none;
+      }
+      .hero-facts li {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 14px; text-align: center;
+      }
+      .hero-facts .num { display: block; font-size: 26px; font-weight: 750; line-height: 1.2; color: var(--accent-strong); }
+      .hero-facts .lbl { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+      @media (max-width: 480px) {
+        .hero-facts { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .hero-facts li { padding: 12px 6px; }
+        .hero-facts .num { font-size: 20px; }
+        .hero-facts .lbl { font-size: 12px; }
+      }
+
+      /* ---------- schematic ---------- */
+      .schematic {
+        margin: 30px 0 0; background: var(--surface);
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px 10px 8px;
+      }
+      .schematic svg { display: block; width: 100%; height: auto; }
+      .schematic figcaption { text-align: center; font-size: 12.5px; color: var(--muted); padding: 4px 12px 8px; }
+
+      /* ---------- sections ---------- */
+      section { padding: 44px 0 4px; }
+      h2 { font-size: clamp(23px, 5.6vw, 30px); margin: 0 0 8px; line-height: 1.3; }
+      .section-lead { color: var(--muted); margin: 0 0 22px; max-width: 42em; }
+      p { margin: 0 0 14px; }
+
+      .features { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0; margin: 0; list-style: none; }
+      @media (min-width: 720px) { .features { grid-template-columns: 1fr 1fr; } }
+      .feature {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px;
+      }
+      .feature h3 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+      .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+      .badge {
+        flex: none; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px;
+        display: inline-grid; place-items: center;
+        color: #fff; font-size: 14px; font-weight: 700; line-height: 1;
+      }
+      .b-blue { background: #0b7fc4; } .b-green { background: #1c7c4d; }
+      .b-amber { background: #c26a10; } .b-purple { background: #6b4fa1; }
+      .b-red { background: #c0392b; }
+
+      .panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px 20px;
+      }
+      .panel p:last-child { margin-bottom: 0; }
+      .checklist { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      .checklist li { padding-left: 30px; position: relative; }
+      .checklist li::before {
+        content: "✓"; position: absolute; left: 0; top: 1px;
+        width: 21px; height: 21px; border-radius: 50%;
+        background: var(--green-soft); color: var(--green);
+        font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+      }
+      .checklist strong { font-weight: 650; }
+
+      .notice {
+        border: 1px solid var(--line); border-radius: var(--radius);
+        background: var(--amber-soft); padding: 20px;
+      }
+      .notice h2 { font-size: 19px; margin-bottom: 6px; }
+      .notice p { margin: 0; font-size: 15px; }
+
+      /* ---------- contact ---------- */
+      .contact-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      @media (min-width: 720px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+      .contact-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px;
+      }
+      .contact-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--muted); font-weight: 600; }
+      .contact-value { font-size: 18px; font-weight: 650; word-break: break-all; margin: 0 0 12px; }
+      .contact-value a { text-decoration: none; }
+      .contact-value a:hover { text-decoration: underline; }
+      .btn {
+        appearance: none; border: 1px solid var(--line); background: var(--bg);
+        color: var(--ink); font: inherit; font-size: 14px; font-weight: 600;
+        padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 38px;
+      }
+      .btn:hover, .btn:focus-visible { border-color: var(--accent); color: var(--accent-strong); }
+      .btn[aria-live] { min-width: 96px; }
+
+      .en-block { color: var(--muted); font-size: 15.5px; }
+      .en-block h2 { color: var(--ink); }
+
+      /* ---------- footer ---------- */
+      footer.site {
+        margin-top: 52px; border-top: 1px solid var(--line);
+        padding: 26px 0 34px; color: var(--muted); font-size: 14px;
+      }
+      .footer-links { display: flex; gap: 6px 22px; flex-wrap: wrap; margin-bottom: 12px; }
+      .footer-links a {
+        color: var(--ink); text-decoration: none; font-weight: 600;
+        padding: 6px 2px; min-height: 36px; display: inline-flex; align-items: center;
+      }
+      .footer-links a:hover { color: var(--accent-strong); text-decoration: underline; }
+      footer.site p { margin: 0 0 6px; }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap site-inner">
+        <a class="brand" href="./" aria-label="轻地铁 Subway Lite 首页">
+          <span class="brand-mark" aria-hidden="true">轻</span>
+          <span class="brand-name">轻地铁<small>Subway Lite</small></span>
+        </a>
+        <nav class="site-nav" aria-label="页面导航">
+          <a href="#features">功能</a>
+          <a href="#about">关于</a>
+          <a href="#english">English</a>
+          <a href="#contact">联系我们</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Hero -->
+      <div class="hero">
+        <p class="status-pill"><span class="dot" aria-hidden="true"></span>正在测试中 · 正式版尚未上架</p>
+        <h1>轻地铁 <span class="en">Subway Lite</span></h1>
+        <p class="hero-sub">
+          一款<strong>独立开发的非官方城市轨道交通查询工具</strong>，覆盖
+          <strong>48 座城市</strong>。查线路图、规划换乘路线、估算票价、看首末班车，
+          打开就能用，<strong>无需注册登录</strong>。
+        </p>
+        <ul class="hero-facts">
+          <li><span class="num">48</span><span class="lbl">座城市覆盖</span></li>
+          <li><span class="num">免登录</span><span class="lbl">无需注册账号</span></li>
+          <li><span class="num">本机计算</span><span class="lbl">定位不上传</span></li>
+        </ul>
+
+        <figure class="schematic" aria-label="地铁线路示意图">
+          <svg viewBox="0 0 720 240" role="img" aria-labelledby="schem-title schem-desc">
+            <title id="schem-title">地铁线路示意图</title>
+            <desc id="schem-desc">三条不同颜色的线路在换乘站交汇的示意图形，仅为装饰，不代表任何真实城市的线路。</desc>
+            <!-- blue line -->
+            <path d="M30 60 H300 L420 60 H690" fill="none" stroke="#0b7fc4" stroke-width="9" stroke-linecap="round"/>
+            <!-- green line -->
+            <path d="M120 215 V120 Q120 95 145 95 H575 Q600 95 600 70 V30" fill="none" stroke="#1c7c4d" stroke-width="9" stroke-linecap="round"/>
+            <!-- purple line -->
+            <path d="M60 215 L300 60 L470 175 H690" fill="none" stroke="#6b4fa1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- stations -->
+            <g fill="var(--surface)" stroke-width="4">
+              <circle cx="30" cy="60" r="8" stroke="#0b7fc4"/>
+              <circle cx="165" cy="60" r="8" stroke="#0b7fc4"/>
+              <circle cx="555" cy="60" r="8" stroke="#0b7fc4"/>
+              <circle cx="690" cy="60" r="8" stroke="#0b7fc4"/>
+              <circle cx="120" cy="215" r="8" stroke="#1c7c4d"/>
+              <circle cx="120" cy="150" r="8" stroke="#1c7c4d"/>
+              <circle cx="600" cy="30" r="8" stroke="#1c7c4d"/>
+              <circle cx="60" cy="215" r="8" stroke="#6b4fa1"/>
+              <circle cx="470" cy="175" r="8" stroke="#6b4fa1"/>
+              <circle cx="690" cy="175" r="8" stroke="#6b4fa1"/>
+            </g>
+            <!-- interchange stations -->
+            <g fill="var(--surface)" stroke="var(--ink)" stroke-width="4">
+              <circle cx="300" cy="60" r="11"/>
+              <circle cx="420" cy="95" r="11"/>
+            </g>
+            <circle cx="420" cy="60" r="8" fill="var(--surface)" stroke="#0b7fc4" stroke-width="4"/>
+          </svg>
+          <figcaption>线路示意图，仅为装饰，不代表任何真实城市的线路走向。</figcaption>
+        </figure>
+      </div>
+
+      <!-- Features -->
+      <section id="features" aria-labelledby="features-title">
+        <h2 id="features-title">功能</h2>
+        <p class="section-lead">围绕日常出行最常查的几件事设计：坐哪条线、在哪换乘、多少钱、几点收车、最近的站怎么走。</p>
+        <ul class="features">
+          <li class="feature">
+            <h3><span class="badge b-blue" aria-hidden="true">图</span>线路图</h3>
+            <p>查看 48 座城市的轨道交通线路图，线路走向与换乘站一目了然，出行前先看清全貌。</p>
+          </li>
+          <li class="feature">
+            <h3><span class="badge b-green" aria-hidden="true">换</span>换乘路线规划</h3>
+            <p>输入出发站和到达站，规划乘车路线与换乘方案，帮你比较不同走法的站数与换乘次数。</p>
+          </li>
+          <li class="feature">
+            <h3><span class="badge b-amber" aria-hidden="true">¥</span>票价估算</h3>
+            <p>按乘车里程估算票价，出发前对花费心里有数。估算结果仅供参考，实际票价以运营方公布为准。</p>
+          </li>
+          <li class="feature">
+            <h3><span class="badge b-purple" aria-hidden="true">时</span>首末班车与车站查询</h3>
+            <p>查询各站的首班车、末班车时间与车站信息，赶早班、乘末班都不慌。</p>
+          </li>
+          <li class="feature">
+            <h3><span class="badge b-red" aria-hidden="true">近</span>附近车站</h3>
+            <p>定位只用于查找你附近的车站，在本机完成计算，不上传你的位置信息。</p>
+          </li>
+          <li class="feature">
+            <h3><span class="badge b-blue" aria-hidden="true">免</span>无需注册登录</h3>
+            <p>不设账号体系，打开即可查询。不用填手机号，不用记密码。</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- About -->
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">关于轻地铁</h2>
+        <p class="section-lead">轻地铁 Subway Lite 由个人独立开发，与任何城市的轨道交通运营方无关，是一款非官方的查询工具。</p>
+        <div class="panel">
+          <ul class="checklist">
+            <li><strong>覆盖 48 座城市</strong>的城市轨道交通线路与车站信息。</li>
+            <li><strong>无需注册登录</strong>，所有查询功能打开即可使用。</li>
+            <li><strong>定位只用于附近车站</strong>，在本机计算，不上传。</li>
+            <li><strong>目前正在测试中</strong>，正式版尚未上架应用商店。测试与发布消息会通过下方联系方式公布。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Disclaimer -->
+      <section aria-labelledby="notice-title">
+        <div class="notice">
+          <h2 id="notice-title">重要说明</h2>
+          <p>票价是按里程的估算值，线路、时刻与运营信息仅供参考，以各城市运营方官方发布为准。出行前请留意运营方的最新公告，以免耽误行程。</p>
+        </div>
+      </section>
+
+      <!-- English -->
+      <section id="english" class="en-block" lang="en" aria-labelledby="english-title">
+        <h2 id="english-title">Subway Lite in English</h2>
+        <p>
+          Subway Lite （轻地铁） is an independently developed, unofficial urban rail transit
+          reference app covering <strong>48 cities</strong>. It offers line maps, transfer route
+          planning, fare estimates, first/last train times, station lookup, and nearby stations —
+          with <strong>no account or sign-in required</strong>. Location is used only to find
+          nearby stations and is processed on your device, never uploaded.
+        </p>
+        <p>
+          Fares are distance-based estimates; line, timetable, and service information is for
+          reference only — please rely on each city's official operator announcements. The app is
+          currently in testing and has not yet been released on the App Store.
+        </p>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">联系我们</h2>
+        <p class="section-lead">使用中遇到问题、发现数据有误，或想聊聊测试与发布消息，欢迎通过下面两种方式联系。</p>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <h3>电子邮箱</h3>
+            <p class="contact-value"><a href="mailto:subwaylite.app@gmail.com">subwaylite.app@gmail.com</a></p>
+            <button class="btn" type="button" data-copy="subwaylite.app@gmail.com">复制邮箱</button>
+          </div>
+          <div class="contact-card">
+            <h3>QQ 交流群</h3>
+            <p class="contact-value">619939041</p>
+            <button class="btn" type="button" data-copy="619939041">复制群号</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <nav class="footer-links" aria-label="页脚链接">
+          <a href="privacy.html">隐私政策</a>
+          <a href="support.html">支持与联系我们</a>
+        </nav>
+        <p>轻地铁 Subway Lite — 独立开发的非官方城市轨道交通查询工具，覆盖 48 座城市。</p>
+        <p>票价为按里程的估算值，线路、时刻与运营信息仅供参考，以各城市运营方官方发布为准。</p>
+        <p>© 2026 轻地铁 Subway Lite</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var buttons = document.querySelectorAll("[data-copy]");
+        Array.prototype.forEach.call(buttons, function (btn) {
+          var original = btn.textContent;
+          btn.addEventListener("click", function () {
+            var text = btn.getAttribute("data-copy");
+            function done(ok) {
+              btn.textContent = ok ? "已复制" : "复制失败，请手动复制";
+              setTimeout(function () { btn.textContent = original; }, 2000);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+            } else {
+              fallback();
+            }
+            function fallback() {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "absolute";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                done(ok);
+              } catch (e) { done(false); }
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
